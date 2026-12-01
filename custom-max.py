@@ -1,4 +1,5 @@
 #!/opt/wazuh-max-bot/venv/bin/python3
+#/var/ossec/integrations/custom-max
 import sys
 import json
 import os
@@ -12,7 +13,7 @@ from staticmap import StaticMap, CircleMarker
 urllib3.disable_warnings()
 
 # === НАСТРОЙКИ ===
-MAX_TOKEN = "токен"
+MAX_TOKEN = "ВАШТОКЕН"
 CHAT_ID = id_чата
 BASE_URL = "https://platform-api2.max.ru"
 GEOIP_DB = "/var/ossec/etc/GeoLite2-City.mmdb"
@@ -161,7 +162,7 @@ def main():
     data = alert.get("data", {})
 
     src_ip = data.get("srcip") or alert.get("srcip")
-
+    site_log = os.path.basename(alert.get("location", ""))
     # Отсекаем системные события без внешнего IP и свои белые IP
     if not src_ip or src_ip in IGNORE_IPS:
         sys.exit(0)
@@ -183,6 +184,8 @@ def main():
         f"🖥 **Хост:** `{agent_name}`",
         f"📋 **Событие:** {description}",
     ]
+    if site_log:
+        lines.append(f"🏷 **Домен:** `{site_log}`")
     if url_path:
         lines.append(f"🎯 **URL:** `{url_path}`")
     lines.append(f"🌐 **Источник:** `{src_ip}`")
