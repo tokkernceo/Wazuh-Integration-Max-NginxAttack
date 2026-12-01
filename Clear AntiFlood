@@ -1,0 +1,1 @@
+rm -f /tmp/wazuh_max_cache.json /tmp/wazuh_max.lock
